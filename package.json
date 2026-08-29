@@ -1,0 +1,17 @@
+{
+  "name": "fwdcheck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Check a local TCP forward and report round-trip time.",
+  "author": "Noah Wallace",
+  "license": "MIT",
+  "scripts": {
+    "check": "node --experimental-strip-types --check src/fwdcheck.ts",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "start": "node --experimental-strip-types src/fwdcheck.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
