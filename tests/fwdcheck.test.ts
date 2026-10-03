@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatResult, parseArgs, parseTarget, parseTimeout } from '../src/fwdcheck.ts';
+import { createServer } from 'node:net';
+import { checkForward, formatResult, parseArgs, parseTarget, parseTimeout } from '../src/fwdcheck.ts';
 
 test('parseTarget reads host and port', () => {
   assert.deepEqual(parseTarget('localhost:5432'), { host: 'localhost', port: 5432 });
@@ -53,4 +54,35 @@ test('formatResult reports failure', () => {
     error: 'refused',
   });
   assert.equal(result, 'localhost:5432 failed: refused');
+});
+
+test('checkForward reaches a local server', async () => {
+  const server = createServer((socket) => {
+    socket.end();
+  });
+
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', resolve);
+  });
+
+  const address = server.address();
+  assert.ok(address !== null && typeof address === 'object');
+
+  const result = await checkForward(
+    { host: '127.0.0.1', port: address.port },
+    { timeoutMs: 1000 },
+  );
+
+  assert.equal(result.ok, true);
+  assert.ok(typeof result.rttMs === 'number');
+
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve();
+      }
+    });
+  });
 });
